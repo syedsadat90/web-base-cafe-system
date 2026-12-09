@@ -44,7 +44,7 @@ try {
         $_SESSION['customer_notice'] = 'An account already uses that phone number. Sign in instead.';
     } else {
         error_log('Coffee O Clock customer registration error: ' . $exception->getMessage());
-        $_SESSION['customer_notice'] = 'Could not create the account. Import database/Final.sql and try again.';
+        $_SESSION['customer_notice'] = 'Could not create the account. Import database/update-4.sql and try again.';
     }
     $_SESSION['customer_notice_type'] = 'error';
     header('Location: ../customer-account.php');
