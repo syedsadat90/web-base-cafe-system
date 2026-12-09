@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#d9e8ba"/>
+      <stop offset="1" stop-color="#8db37c"/>
+    </linearGradient>
+    <linearGradient id="tea" x2="0" y2="1">
+      <stop stop-color="#e8b25e"/>
+      <stop offset="1" stop-color="#9d542d"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="420" fill="url(#bg)"/>
+  <circle cx="600" cy="70" r="130" fill="#fff" opacity=".2"/>
+  <ellipse cx="362" cy="337" rx="214" ry="28" fill="#426343" opacity=".2"/>
+  <path d="M225 178h270l-22 133a39 39 0 0 1-39 33h-148a39 39 0 0 1-39-33z" fill="#fff8e9"/>
+  <path d="M495 198h44a53 53 0 0 1 0 106h-58" fill="none" stroke="#fff8e9" stroke-width="22"/>
+  <ellipse cx="360" cy="179" rx="135" ry="27" fill="#fffdf6"/>
+  <ellipse cx="360" cy="182" rx="111" ry="18" fill="url(#tea)"/>
+  <path d="M347 181c13-22 32-27 53-25-10 22-27 32-53 34" fill="#b9d985"/>
+  <path d="M349 185c-19-17-40-18-58-10 13 19 31 26 58 24" fill="#76a966"/>
+  <path d="M331 106c-18-23 13-27 0-49M389 103c-18-23 13-27 0-49" fill="none" stroke="#fff7e2" stroke-linecap="round" stroke-width="8" opacity=".8"/>
+  <circle cx="135" cy="286" r="36" fill="#f6ce79"/>
+  <path d="M135 249v74M98 286h74M109 260l52 52M161 260l-52 52" stroke="#fff3d4" stroke-width="5"/>
+</svg>
