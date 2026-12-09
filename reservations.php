@@ -8,9 +8,6 @@ function reservation_slot_available(
     int $guestCount,
     int $capacity = 24
 ): bool {
-    if (!reservation_guest_count_is_valid($guestCount, $capacity)) {
-        return false;
-    }
     $statement = $database->prepare(
         "SELECT COALESCE(SUM(guest_count), 0)
          FROM table_reservations
@@ -19,53 +16,6 @@ function reservation_slot_available(
     );
     $statement->execute(['date' => $date, 'time' => $time]);
     return (int) $statement->fetchColumn() + $guestCount <= $capacity;
-}
-
-function reservation_guest_count_is_valid(int $guestCount, int $capacity = 24): bool
-{
-    return $guestCount >= 1 && $guestCount <= $capacity;
-}
-
-function reservation_date_is_bookable(string $date, ?int $now = null): bool
-{
-    $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-    if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
-        return false;
-    }
-
-    $today = new DateTimeImmutable(date('Y-m-d', $now ?? time()));
-    return $parsed >= $today;
-}
-
-function reservation_slot_availability(PDO $database, string $date, int $capacity = 24): array
-{
-    $statement = $database->prepare(
-        "SELECT reservation_time, COALESCE(SUM(guest_count), 0) AS booked_guests
-         FROM table_reservations
-         WHERE reservation_date = :date AND status IN ('requested', 'confirmed')
-         GROUP BY reservation_time"
-    );
-    $statement->execute(['date' => $date]);
-    $bookedByTime = [];
-    foreach ($statement->fetchAll() as $row) {
-        $bookedByTime[(string) $row['reservation_time']] = (int) $row['booked_guests'];
-    }
-
-    $slots = [];
-    for ($hour = 8; $hour <= 20; $hour++) {
-        $time = sprintf('%02d:00:00', $hour);
-        $booked = $bookedByTime[$time] ?? 0;
-        $remaining = max(0, $capacity - $booked);
-        if ($date === date('Y-m-d') && strtotime($date . ' ' . $time) <= time()) {
-            $remaining = 0;
-        }
-        $slots[substr($time, 0, 5)] = [
-            'booked' => $booked,
-            'remaining' => $remaining,
-            'available' => $remaining > 0,
-        ];
-    }
-    return $slots;
 }
 
 function create_table_reservation(
@@ -77,15 +27,6 @@ function create_table_reservation(
     string $time,
     string $note
 ): int {
-    if (trim($name) === '' || !valid_customer_phone($phone)
-        || $guestCount < 1 || $guestCount > 12
-        || !reservation_date_is_bookable($date)
-        || !preg_match('/^(?:0[8-9]|1[0-9]|20):00:00$/', $time)
-        || strtotime($date . ' ' . $time) <= time()
-        || strlen($note) > 500) {
-        throw new InvalidArgumentException('Check your reservation details and choose a future booking time.');
-    }
-
     $lockName = 'coffee-reservation-' . sha1($date . $time);
     $lock = $database->prepare('SELECT GET_LOCK(:lock_name, 5)');
     $lock->execute(['lock_name' => $lockName]);

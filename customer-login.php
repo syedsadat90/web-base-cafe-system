@@ -21,7 +21,7 @@ try {
     $customer = find_customer_by_phone(database_connection(), normalize_customer_phone($phone));
 } catch (PDOException $exception) {
     error_log('Coffee O Clock customer sign-in error: ' . $exception->getMessage());
-    $_SESSION['customer_notice'] = 'Customer accounts are unavailable. Import database/Final.sql and try again.';
+    $_SESSION['customer_notice'] = 'Customer accounts are unavailable. Import database/update-4.sql and try again.';
     $_SESSION['customer_notice_type'] = 'error';
     header('Location: ../customer-account.php');
     exit;

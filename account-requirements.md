@@ -13,11 +13,6 @@
 - A stock purchase increases the item's current quantity and is recorded in
   purchase history.
 - Inventory status is based on the saved quantity and reorder level.
-- Customers can sign in to view order, reservation, and loyalty histories.
-- Customers can update their profile and password after confirming their
-  current password; phone changes are propagated to linked order and
-  reservation records.
-- Signed-in staff can review 7-, 30-, and 90-day sales reports and export CSV.
 
 ## Quality and safety requirements
 
