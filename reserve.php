@@ -59,12 +59,8 @@ function reservation_h(string|int $value): string
                                min="<?= reservation_h(date('Y-m-d')) ?>" required></div>
                     <div class="field"><label for="reservation-time">Start time</label>
                         <select id="reservation-time" name="time" required>
-                            <option value="" selected disabled>Choose a date first</option>
                             <?php foreach ($times as $time): ?>
-                                <option value="<?= reservation_h($time) ?>:00"
-                                        data-time-label="<?= reservation_h(date('g:i a', strtotime($time))) ?>">
-                                    <?= reservation_h(date('g:i a', strtotime($time))) ?>
-                                </option>
+                                <option value="<?= reservation_h($time) ?>"><?= reservation_h(date('g:i a', strtotime($time))) ?></option>
                             <?php endforeach; ?>
                         </select></div>
                 </div>
@@ -74,14 +70,10 @@ function reservation_h(string|int $value): string
                     <div class="field"><label for="reservation-note">Special request <span class="optional">(optional)</span></label>
                         <input id="reservation-note" name="note" maxlength="500" placeholder="High chair, accessibility, etc."></div>
                 </div>
-                <p class="table-note" id="reservation-availability" role="status" aria-live="polite">
-                    Choose a date to check current capacity for each hour. Booking hours: 8:00 AM–8:00 PM.
-                </p>
-                <p class="table-note">Each hour has limited seating; your reservation is pending until confirmed.</p>
+                <p class="table-note">Booking hours: 8:00 AM–8:00 PM. Each hour has limited seating; your reservation is pending until confirmed.</p>
                 <button class="button button-primary" type="submit">Request reservation</button>
             </form>
         </section>
     </main>
-<script src="assets/js/reservations.js" defer></script>
 </body>
 </html>

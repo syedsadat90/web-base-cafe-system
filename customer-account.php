@@ -7,7 +7,6 @@ require __DIR__ . '/includes/customers.php';
 $customer = null;
 $history = [];
 $pointsHistory = [];
-$reservationHistory = [];
 $error = '';
 if (!empty($_SESSION['customer_id'])) {
     try {
@@ -21,13 +20,12 @@ if (!empty($_SESSION['customer_id'])) {
         if ($customer) {
             $history = customer_order_history($database, (string) $customer['phone']);
             $pointsHistory = customer_loyalty_history($database, (int) $customer['id']);
-            $reservationHistory = customer_reservation_history($database, (string) $customer['phone']);
         } else {
             unset($_SESSION['customer_id'], $_SESSION['customer_name'], $_SESSION['customer_phone']);
         }
     } catch (PDOException $exception) {
         error_log('Coffee O Clock customer account error: ' . $exception->getMessage());
-        $error = 'Customer accounts are unavailable. Import database/Final.sql and try again.';
+        $error = 'Customer accounts are unavailable. Import database/update-4.sql and try again.';
     }
 }
 $notice = $_SESSION['customer_notice'] ?? '';
@@ -78,32 +76,6 @@ function customer_h(string|int|float $value): string
                     <span class="summary-label"><?= customer_h($customer['phone']) ?></span>
                 </article>
             </section>
-            <section class="panel" aria-labelledby="account-settings-heading">
-                <div class="panel-heading">
-                    <div><p class="eyebrow">Account settings</p><h2 id="account-settings-heading">Your profile</h2></div>
-                </div>
-                <form class="stacked-form" action="actions/customer-profile-update.php" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= customer_h($csrfToken) ?>">
-                    <div class="form-row">
-                        <div class="field"><label for="profile-name">Full name</label>
-                            <input id="profile-name" name="name" maxlength="100" autocomplete="name"
-                                   value="<?= customer_h($customer['full_name']) ?>" required></div>
-                        <div class="field"><label for="profile-phone">Phone number</label>
-                            <input id="profile-phone" name="phone" type="tel" maxlength="20" autocomplete="tel"
-                                   value="<?= customer_h($customer['phone']) ?>" required></div>
-                    </div>
-                    <p class="field-help">Changing your phone number also updates the number linked to your existing orders and reservations.</p>
-                    <div class="form-row">
-                        <div class="field"><label for="profile-current-password">Current password</label>
-                            <input id="profile-current-password" name="current_password" type="password"
-                                   autocomplete="current-password" minlength="8" required></div>
-                        <div class="field"><label for="profile-new-password">New password <span class="optional">(optional)</span></label>
-                            <input id="profile-new-password" name="new_password" type="password"
-                                   autocomplete="new-password" minlength="8"></div>
-                    </div>
-                    <button class="button button-primary" type="submit">Save account settings</button>
-                </form>
-            </section>
             <section class="panel">
                 <div class="panel-heading"><div><p class="eyebrow">Recent activity</p><h2>Point history</h2></div></div>
                 <?php if ($pointsHistory === []): ?>
@@ -142,26 +114,6 @@ function customer_h(string|int|float $value): string
                     <input type="hidden" name="csrf_token" value="<?= customer_h($csrfToken) ?>">
                     <button class="button button-outline" type="submit">Sign out</button>
                 </form>
-            </section>
-            <section class="panel">
-                <div class="panel-heading"><div><p class="eyebrow">Cafe visits</p><h2>Your reservations</h2></div>
-                    <a class="button button-outline" href="reserve.php">Book a table</a></div>
-                <?php if ($reservationHistory === []): ?>
-                    <p class="empty-cell">Your reservation requests will appear here.</p>
-                <?php else: ?>
-                    <div class="table-wrap"><table>
-                        <thead><tr><th>Date &amp; time</th><th>Guests</th><th>Status</th><th>Request</th></tr></thead>
-                        <tbody><?php foreach ($reservationHistory as $reservation): ?>
-                            <tr>
-                                <td><?= customer_h(date('M j, Y', strtotime($reservation['reservation_date']))) ?><br>
-                                    <?= customer_h(date('g:i a', strtotime($reservation['reservation_time']))) ?></td>
-                                <td><?= customer_h($reservation['guest_count']) ?></td>
-                                <td><?= customer_h(ucfirst((string) $reservation['status'])) ?></td>
-                                <td><?= customer_h($reservation['customer_note'] ?: '—') ?></td>
-                            </tr>
-                        <?php endforeach; ?></tbody>
-                    </table></div>
-                <?php endif; ?>
             </section>
         <?php else: ?>
             <div class="content-grid">

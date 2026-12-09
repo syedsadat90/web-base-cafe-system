@@ -18,9 +18,12 @@ $guests = filter_var($_POST['guest_count'] ?? null, FILTER_VALIDATE_INT);
 $note = $_POST['note'] ?? '';
 $allowedTimes = [];
 for ($hour = 8; $hour <= 20; $hour++) {
-    $allowedTimes[] = sprintf('%02d:00:00', $hour);
+    $allowedTimes[] = sprintf('%02d:00', $hour);
 }
-$validDate = is_string($date) && reservation_date_is_bookable($date);
+$validDate = is_string($date)
+    && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1
+    && DateTimeImmutable::createFromFormat('!Y-m-d', $date)?->format('Y-m-d') === $date
+    && $date >= date('Y-m-d');
 if ($name === null || strlen($name) < 2 || $phone === null
     || !valid_customer_phone($phone) || !$validDate || !is_string($time)
     || !in_array($time, $allowedTimes, true) || $guests === false
@@ -37,17 +40,17 @@ try {
         normalize_customer_phone($phone),
         $guests,
         $date,
-        $time,
+        $time . ':00',
         trim($note)
     );
     $_SESSION['reservation_notice'] = 'Reservation requested. The cafe will confirm your time.';
     $_SESSION['reservation_notice_type'] = 'success';
-} catch (DomainException|InvalidArgumentException $exception) {
+} catch (DomainException $exception) {
     $_SESSION['reservation_notice'] = $exception->getMessage();
     $_SESSION['reservation_notice_type'] = 'error';
 } catch (PDOException $exception) {
     error_log('Coffee O Clock reservation error: ' . $exception->getMessage());
-    $_SESSION['reservation_notice'] = 'Reservations are unavailable. Import database/Final.sql and try again.';
+    $_SESSION['reservation_notice'] = 'Reservations are unavailable. Import database/update-4.sql and try again.';
     $_SESSION['reservation_notice_type'] = 'error';
 }
 header('Location: ../reserve.php');
